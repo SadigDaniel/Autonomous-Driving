@@ -1,0 +1,3 @@
+# Research project instructions
+
+Use the pinned 3M-step teacher and keep its environment/preprocessing unchanged for baseline comparisons. Preserve the action order in `env.py`. Use episode-separated splits and report actual metrics, never infer safety from teacher agreement. Students must use affine/ReLU layers for the initial SOCP work. Export raw scores; define unsafe margins as competitor minus teacher-labelled score. Do not claim collision avoidance from a one-step certificate. Keep experiment data and temporary results out of Git; document the seed, config and evaluation protocol of any released checkpoint. Run from the repository root.
