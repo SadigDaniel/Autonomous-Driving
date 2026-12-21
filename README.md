@@ -37,6 +37,29 @@ python -m autonomous_driving.evaluate --agent student --episodes 1 --render
 
 The teacher is loaded and run deterministically; it is never updated. The train, validation and test seed ranges are disjoint. The student uses cross-entropy against the teacher's chosen action; optionally pass `--kd-weight 0.2 --temperature 2` to distill its Q-value ranking too. Training prints train/val losses and teacher agreement each epoch, and saves the highest-validation-accuracy model (validation loss breaks ties), then reports held-out agreement. The closed-loop evaluation reports crash rate, average reward and mean speed per episode. The test observations originate from the teacher's trajectories; the student controls its own trajectories during closed-loop evaluation.
 
+## Record driving episodes as MP4
+
+Use `--record` (also `--save-video`) to render and save each episode without opening a window:
+
+```bash
+python -m autonomous_driving.evaluate --agent teacher --episodes 1 --record
+python -m autonomous_driving.evaluate --agent both --episodes 3 --record
+```
+
+Videos are saved under `results/videos/<agent>/`, for example
+`results/videos/teacher/teacher-seedstart-100000-episode-0.mp4`.
+Episode indices start at zero; the simulator seed equals the starting seed plus the index.
+The recording includes intermediate physics frames at the simulation frequency (5 FPS
+in the default configuration), so playback retains the simulated duration.
+Add `--render` to record while also showing a live window on a graphical desktop.
+Use `--video-dir path/to/videos` to choose another destination (this also enables recording).
+Re-running with the same recording directory, agent and starting seed can overwrite those videos.
+Recordings in the default results directory are excluded from Git.
+
+MoviePy and its FFmpeg dependency are included in `requirements.txt`.
+On an existing installation, run `pip install -r requirements.txt` after pulling these changes.
+For headless recording, avoid `SDL_VIDEODRIVER=dummy` because HighwayEnv disables drawing in that mode.
+
 ## Network
 
 HighwayEnv supplies a 5×5 observation matrix: ego vehicle plus up to four neighbours, each with presence, x/y position and x/y velocity. These inputs are normalized by the simulator and flattened in row-major order. Do not renormalize them or change feature/order defaults for the teacher.
