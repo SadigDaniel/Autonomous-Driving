@@ -1,0 +1,14 @@
+{
+  "teacher": {
+    "episodes": 10,
+    "crash_rate": 0.1,
+    "mean_reward": 27.137398685887643,
+    "avg_speed": 29.133413234666
+  },
+  "student": {
+    "episodes": 10,
+    "crash_rate": 0.6,
+    "mean_reward": 16.687763273852394,
+    "avg_speed": 29.041076163855916
+  }
+}
