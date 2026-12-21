@@ -50,6 +50,23 @@ Remove `--dry-run` to collect the dataset. The generator prints the matching eva
 command and saves `seed_ranges.json` alongside the NPZ files. For very large datasets,
 the test seed start can move beyond 100000; use the printed `--seed-start` when evaluating.
 
+Dataset generation prints progress after the first episode, every 25 completed episodes,
+and at least every 10 seconds while simulation steps continue. Each line includes
+split and overall episode counts/percentages, decisions collected in the current split,
+elapsed collection time, and approximate split/total ETAs. ETAs use the average time
+per completed episode and initially show `estimating...`; they vary with episode lengths
+and do not predict future NPZ compression time. Saving each split is reported separately.
+Loading the teacher and initializing the simulator also print status messages.
+
+```bash
+python -m autonomous_driving.generate_dataset --train-episodes 10000 --val-episodes 200 --test-episodes 1000 --log-every 10 --log-seconds 5
+```
+
+No additional packages are needed. Progress is flushed as plain text for Windows consoles
+and redirected log files. Pulling an update does not change an already running process;
+the new logging applies on the next launch. Generation still saves each split only after
+it finishes, so restarting discards that split's unsaved work.
+
 ## Record driving episodes as MP4
 
 Use `--record` (also `--save-video`) to render and save each episode without opening a window:
