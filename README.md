@@ -37,6 +37,19 @@ python -m autonomous_driving.evaluate --agent student --episodes 1 --render
 
 The teacher is loaded and run deterministically; it is never updated. The train, validation and test seed ranges are disjoint. The student uses cross-entropy against the teacher's chosen action; optionally pass `--kd-weight 0.2 --temperature 2` to distill its Q-value ranking too. Training prints train/val losses and teacher agreement each epoch, and saves the highest-validation-accuracy model (validation loss breaks ties), then reports held-out agreement. The closed-loop evaluation reports crash rate, average reward and mean speed per episode. The test observations originate from the teacher's trajectories; the student controls its own trajectories during closed-loop evaluation.
 
+Larger datasets automatically move the validation and test seed ranges when necessary.
+For example, 10,000 training episodes use seeds 1000–10999, 200 validation episodes
+use 11000–11199, and 1,000 test episodes use 100000–100999. Check the allocation
+without running the simulator by adding `--dry-run`:
+
+```bash
+python -m autonomous_driving.generate_dataset --train-episodes 10000 --val-episodes 200 --test-episodes 1000 --dry-run
+```
+
+Remove `--dry-run` to collect the dataset. The generator prints the matching evaluation
+command and saves `seed_ranges.json` alongside the NPZ files. For very large datasets,
+the test seed start can move beyond 100000; use the printed `--seed-start` when evaluating.
+
 ## Record driving episodes as MP4
 
 Use `--record` (also `--save-video`) to render and save each episode without opening a window:
