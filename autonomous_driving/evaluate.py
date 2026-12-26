@@ -10,7 +10,7 @@ import torch
 
 from .env import ROOT, flatten, make_env
 from .model import load_student
-from .teacher import load_teacher, teacher_decision
+from .device import describe_device, resolve_device
 
 
 def evaluate(policy, seeds, render=False, video_dir=None, video_prefix="agent"):
@@ -71,6 +71,7 @@ def main():
     p.add_argument("--video-dir", type=Path,
                    help="Video output directory (implies --record; default: <output>/videos).")
     p.add_argument("--output", type=Path, default=ROOT / "results")
+    p.add_argument("--device", default="auto", help="Student inference: auto, cpu, cuda, or cuda:N.")
     args = p.parse_args()
     if args.episodes <= 0:
         p.error("--episodes must be positive")
@@ -78,13 +79,21 @@ def main():
     seeds = range(args.seed_start, args.seed_start + args.episodes)
     policies = {}
     if args.agent in ("teacher", "both"):
+        from .teacher import load_teacher, teacher_decision
+
         teacher = load_teacher()
         policies["teacher"] = lambda obs: teacher_decision(teacher, obs)[0]
     if args.agent in ("student", "both"):
-        student = load_student(args.student)
+        try:
+            device = resolve_device(args.device)
+        except (ValueError, RuntimeError) as error:
+            p.error(str(error))
+        print(describe_device(device), flush=True)
+        student = load_student(args.student, device=device)
         @torch.inference_mode()
         def student_policy(obs):
-            return int(student(torch.from_numpy(flatten(obs))[None]).argmax(1).item())
+            x = torch.from_numpy(flatten(obs))[None].to(device)
+            return int(student(x).argmax(1).item())
         policies["student"] = student_policy
     args.output.mkdir(parents=True, exist_ok=True)
     video_root = (args.video_dir or args.output / "videos") if args.record or args.video_dir else None

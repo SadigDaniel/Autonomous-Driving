@@ -9,17 +9,13 @@ import torch
 
 from .env import ROOT, INPUT_SIZE, ACTION_NAMES
 from .model import load_student
+from .pgd import neighbour_bounds
 
 
 def bounds(x, eps):
-    # Kinematic rows have five entries; don't perturb presence or empty rows.
-    obs = x.reshape(5, 5)
-    radii = np.broadcast_to(np.asarray([0.0, *eps], dtype=np.float32), obs.shape).copy()
-    radii[obs[:, 0] == 0] = 0
-    # Clip only the normalized continuous features, not presence indicators.
-    lower = np.maximum(obs - radii, -1.0)
-    upper = np.minimum(obs + radii, 1.0)
-    return lower.flatten(), upper.flatten()
+    # Match PGD training: freeze ego, presence flags and padded neighbour slots.
+    lower, upper = neighbour_bounds(torch.as_tensor(x, dtype=torch.float32), eps)
+    return lower.numpy(), upper.numpy()
 
 
 def vnnlib(lo, hi, label):
